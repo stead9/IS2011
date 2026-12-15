@@ -1,0 +1,196 @@
+#mainNav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background-color: #111111;
+  border-bottom: 5px solid #ff6600;
+}
+
+body {
+  margin: 0;
+  padding-top: 76px;
+  background-color: #292727;
+}
+
+.hobby-banner {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  box-shadow: 0 14px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hobby-banner img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+#mainNav .navbar-brand,
+#mainNav .nav-link,
+#mainNav .navbar-toggler {
+  color: #ffffff;
+}
+
+/* Keep the navigation links in a neat row. */
+#mainNav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 5%;
+}
+
+#mainNav .navbar-collapse {
+  margin-left: auto;
+}
+
+#mainNav .navbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Style Home and Game as simple pill-shaped buttons. */
+#mainNav .nav-button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 2px solid #ff6600;
+  border-radius: 999px;
+  color: #ffffff;
+  background-color: #ff6600;
+  font-family: Arial, sans-serif;
+  font-size: 1.0rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#mainNav .nav-button:hover,
+#mainNav .nav-button:focus-visible {
+  color: #ff6600;
+  background-color: #111111;
+}
+.hobby-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #ffffff;
+  font-family: Georgia, serif;
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  text-shadow: 0 8px 16px #000000, 0 0 18px rgba(255, 102, 0, 0.9);
+}
+
+.post-title {
+  padding: 2rem 1rem 0;
+  color: #ff6600;
+  text-align: center;
+  font-size: 25px;
+}
+
+.post-title h1 {
+  margin: 0;
+}
+
+.hobby-content {
+  display: flex;
+  align-items: stretch;
+  gap: 2rem;
+  max-width: 1100px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.dirtbike-jump {
+  flex: 1 1 50%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dirtbike-jump img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  object-fit: cover;
+}
+
+.hobby-writing {
+  flex: 1 1 50%;
+  padding: 2rem;
+  border-top: 5px solid #ff6600;
+  border-bottom: 2px solid #ff6600;
+  border-radius: 8px;
+  color: #f5f5f5;
+  background: #171717;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+}
+
+.hobby-writing h1 {
+  margin-top: 0;
+  color: #ff6600;
+}
+
+.hobby-writing li {
+  margin: 0.8rem 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .hobby-content {
+    flex-direction: column;
+  }
+
+  .dirtbike-jump img {
+    min-height: 260px;
+  }
+}
+
+.tableau-section {
+  max-width: 1100px;
+  height: 380px;
+  margin: 50px;
+  padding: 0 1.5rem;
+}
+
+.tableau-section iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: #8a5454;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 700px) {
+  .tableau-section {
+    height: 500px;
+  }
+}
+
+.video {
+  width: min(800px, calc(100% - 3rem));
+  margin: 2rem auto 3rem;
+}
+
+.video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+}

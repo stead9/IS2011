@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flappy Bird</title>
+    <style>
+        :root { color-scheme: light; font-family: Arial, sans-serif; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; color: #17324d; background: #eaf6ff; }
+        nav { display: flex; justify-content: center; gap: 1.5rem; padding: 1rem; background: #fff; box-shadow: 0 2px 10px #17324d18; }
+        nav a { color: #245779; font-weight: 700; text-decoration: none; }
+        nav a:hover { color: #e18a27; }
+        main { width: min(100% - 2rem, 560px); margin: 1.5rem auto 2rem; text-align: center; }
+        h1 { margin: 0 0 .35rem; font-size: clamp(1.8rem, 5vw, 2.5rem); }
+        .intro { margin: 0 0 1rem; color: #527087; }
+        .game-shell { position: relative; overflow: hidden; border: 5px solid #fff; border-radius: 18px; background: #8ed8f5; box-shadow: 0 12px 30px #315d7830; }
+        canvas { display: block; width: auto; max-width: 100%; height: min(70vh, 600px); aspect-ratio: 3 / 4; margin: 0 auto; touch-action: manipulation; }
+        .instructions { margin: .85rem 0 0; color: #527087; font-size: .95rem; }
+        @media (max-width: 480px) { main { margin-top: 1rem; } nav { gap: 1rem; } }
+    </style>
+</head>
+<body>
+    <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="fromscratch.html">Hobby</a>
+    </nav>
+    <main>
+        <h1>Flappy Bird</h1>
+        <p class="intro">Guide your bird through the pipes!</p>
+        <div class="game-shell">
+            <canvas id="game" width="480" height="640" aria-label="Flappy Bird game. Click, tap, or press Space to flap."></canvas>
+        </div>
+        <p class="instructions">Click, tap, or press <strong>Space</strong> to flap. Avoid the pipes!</p>
+    </main>
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height, groundH = 58;
+        const bird = { x: 120, y: 280, velocity: 0, radius: 16 };
+        const pipes = [];
+        let state = 'ready', score = 0, lastTime = 0, spawnTimer = 0;
+        let highScore = Number(localStorage.getItem('flappyBirdHighScore')) || 0;
+        const gravity = 1250, flapPower = -390, pipeSpeed = 180, pipeWidth = 68, gap = 175;
+
+        function reset() {
+            bird.y = 280; bird.velocity = 0;
+            pipes.length = 0; score = 0; spawnTimer = 0;
+        }
+        function addPipe() {
+            const margin = 65;
+            const top = margin + Math.random() * (H - groundH - gap - margin * 2);
+            pipes.push({ x: W + 20, top, scored: false });
+        }
+        function flap() {
+            if (state === 'over') { reset(); state = 'running'; }
+            else if (state === 'ready') state = 'running';
+            bird.velocity = flapPower;
+        }
+        function handleKey(event) {
+            if (event.code === 'Space' || event.code === 'ArrowUp') { event.preventDefault(); flap(); }
+        }
+        canvas.addEventListener('pointerdown', flap);
+        window.addEventListener('keydown', handleKey);
+
+        function update(dt) {
+            if (state !== 'running') return;
+            bird.velocity += gravity * dt;
+            bird.y += bird.velocity * dt;
+            spawnTimer += dt;
+            if (spawnTimer > 1.55) { addPipe(); spawnTimer = 0; }
+            for (let i = pipes.length - 1; i >= 0; i--) {
+                const pipe = pipes[i];
+                pipe.x -= pipeSpeed * dt;
+                if (!pipe.scored && pipe.x + pipeWidth < bird.x) { pipe.scored = true; score++; }
+                if (pipe.x + pipeWidth < 0) pipes.splice(i, 1);
+                const overlapsX = bird.x + bird.radius > pipe.x && bird.x - bird.radius < pipe.x + pipeWidth;
+                if (overlapsX && (bird.y - bird.radius < pipe.top || bird.y + bird.radius > pipe.top + gap)) state = 'over';
+            }
+            if (bird.y - bird.radius < 0 || bird.y + bird.radius > H - groundH) state = 'over';
+            if (state === 'over' && score > highScore) {
+                highScore = score;
+                localStorage.setItem('flappyBirdHighScore', highScore);
+            }
+        }
+
+        function roundedRect(x, y, w, h, r) {
+            ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+        }
+        function draw() {
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, '#83d4f2'); sky.addColorStop(1, '#d8f5ff');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+            // Soft clouds in the distance.
+            ctx.fillStyle = 'rgba(255,255,255,.72)';
+            [[65,120,1],[330,205,.8],[220,65,.65]].forEach(([x,y,s]) => {
+                ctx.beginPath(); ctx.arc(x,y,22*s,0,Math.PI*2); ctx.arc(x+24*s,y-8*s,28*s,0,Math.PI*2); ctx.arc(x+52*s,y,20*s,0,Math.PI*2); ctx.fill();
+            });
+
+            pipes.forEach(pipe => {
+                const bottomY = pipe.top + gap;
+                ctx.fillStyle = '#42ad64';
+                ctx.fillRect(pipe.x, 0, pipeWidth, pipe.top - 18);
+                ctx.fillRect(pipe.x, bottomY + 18, pipeWidth, H - groundH - bottomY);
+                ctx.fillStyle = '#319451';
+                ctx.fillRect(pipe.x - 6, pipe.top - 18, pipeWidth + 12, 18);
+                ctx.fillRect(pipe.x - 6, bottomY, pipeWidth + 12, 18);
+                ctx.fillStyle = 'rgba(255,255,255,.18)';
+                ctx.fillRect(pipe.x + 9, 0, 8, Math.max(0, pipe.top - 18));
+                ctx.fillRect(pipe.x + 9, bottomY + 18, 8, Math.max(0, H - groundH - bottomY));
+            });
+
+            // Ground and a simple repeating path.
+            ctx.fillStyle = '#d9b66e'; ctx.fillRect(0, H - groundH, W, groundH);
+            ctx.fillStyle = '#6dbb62'; ctx.fillRect(0, H - groundH, W, 12);
+            ctx.strokeStyle = 'rgba(133,94,42,.22)'; ctx.lineWidth = 3;
+            for (let x = 10; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, H - 30); ctx.lineTo(x + 20, H - 30); ctx.stroke(); }
+
+            // Bird.
+            ctx.save(); ctx.translate(bird.x, bird.y);
+            ctx.rotate(Math.max(-.35, Math.min(.75, bird.velocity / 650)));
+            ctx.fillStyle = '#f5c84c'; ctx.beginPath(); ctx.ellipse(0, 0, 20, 15, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e8a936'; ctx.beginPath(); ctx.ellipse(-5, 5, 10, 6, -.35, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(8, -5, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#243b53'; ctx.beginPath(); ctx.arc(10, -5, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ef8144'; ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(29, 4); ctx.lineTo(17, 8); ctx.closePath(); ctx.fill();
+            ctx.restore();
+
+            ctx.textAlign = 'center'; ctx.font = 'bold 42px Arial'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.fillStyle = '#17324d';
+            ctx.strokeText(score, W / 2, 65); ctx.fillText(score, W / 2, 65);
+            ctx.font = 'bold 15px Arial'; ctx.fillStyle = '#17324d';
+            ctx.fillText(`BEST ${highScore}`, W / 2, 92);
+            if (state !== 'running') {
+                ctx.fillStyle = 'rgba(16,42,60,.65)'; roundedRect(45, 238, W - 90, 150, 18);
+                ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 30px Arial';
+                ctx.fillText(state === 'ready' ? 'Ready to fly?' : 'Game over', W / 2, 292);
+                ctx.font = '18px Arial';
+                ctx.fillText(state === 'ready' ? 'Tap, click, or press Space' : `Score: ${score}  •  Tap to try again`, W / 2, 333);
+            }
+        }
+        function frame(time) {
+            const dt = Math.min((time - lastTime) / 1000 || 0, 0.04);
+            lastTime = time; update(dt); draw(); requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    </script>
+</body>
+</html>
